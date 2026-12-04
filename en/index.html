@@ -211,7 +211,13 @@
   .pick.dup::-webkit-scrollbar, .pick.many::-webkit-scrollbar { display:none; }
   .pick.dup button, .pick.many button { scroll-snap-align:start; }
   .pick.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); }
-  .seg.calc-seg { grid-template-columns:repeat(3,1fr); margin-bottom:14px; }
+  .seg.calc-seg { grid-template-columns:repeat(4,auto); margin-bottom:14px; }
+  .seg.calc-seg button { white-space:nowrap; padding-left:6px; padding-right:6px; }
+  @media (max-width:380px) { .seg.calc-seg button { white-space:normal; padding-left:2px; padding-right:2px; } }
+  .seg.fdp-tz { grid-template-columns:repeat(4,1fr); margin-top:4px; }
+  .fdp-tz .tz { width:18px; height:18px; font-size:11px; line-height:18px; margin:0; vertical-align:-4px; }
+  #fLegs { margin-top:8px; }
+  #cFdp .readout .n + .n { margin-top:2px; }
   .lt pre.raw { margin-top:10px !important; font:11px/1.35 ui-monospace,Menlo,monospace; white-space:pre; overflow-x:auto; background:var(--soft); border-radius:8px; padding:8px; margin:0; }
   .se { font:13px/1.5 ui-monospace,Menlo,monospace; margin-top:3px; }
   .se b { display:inline-block; min-width:3.2em; }
@@ -548,7 +554,7 @@
 </div>
 
 <div id="calc" class="card box" hidden>
-  <div class="seg calc-seg"><button data-cm="block" class="on">Block Time</button><button data-cm="temp">Temperature</button><button data-cm="xw">Crosswind</button></div>
+  <div class="seg calc-seg"><button data-cm="block" class="on">Block Time</button><button data-cm="temp">Temperature</button><button data-cm="xw">Crosswind</button><button data-cm="fdp">FDP</button></div>
   <div id="cBlock">
   <div class="seg"><button data-m="end" class="on">Find IN time</button><button data-m="dur">Find block time</button></div>
   <div class="crow"><label>OUT time <small>e.g. 0745</small><input id="cStart" inputmode="numeric" autocomplete="off" value="0745"></label>
@@ -571,6 +577,27 @@
     <label>Wind <small>e.g. 310/18G28 · 31018G28KT</small><input id="xW" autocomplete="off" autocapitalize="characters" placeholder="310/18G28"></label>
     <div class="readout" aria-live="polite"><div class="k" id="xK">Crosswind</div><div class="v" id="xV">--</div><div class="n" id="xN"></div></div>
     <p class="sub">ATIS wind and runway are both magnetic. A runway number is taken as ×10° (enter the exact heading to be more precise).</p>
+  </div>
+  <div id="cFdp" hidden>
+    <div class="sub" id="fSrc"></div>
+    <div class="crow"><label>Report time <small>base<span id="fRa" hidden> · schedule</span></small><input id="fR" inputmode="numeric" autocomplete="off" placeholder="0600"></label>
+    <label>Flight segments <small>no DH<span id="fSa" hidden> · schedule</span></small><input id="fS" inputmode="numeric" autocomplete="off" placeholder="4"></label></div>
+    <label>Base time zone <small id="fZH"></small></label>
+    <div class="seg fdp-tz" id="fZ"><button data-z="P" aria-label="Pacific"><i class="tz tz-P">P</i></button><button data-z="M" aria-label="Mountain"><i class="tz tz-M">M</i></button><button data-z="C" aria-label="Central"><i class="tz tz-C">C</i></button><button data-z="E" aria-label="Eastern"><i class="tz tz-E">E</i></button></div>
+    <div class="cread two"><div class="readout" aria-live="polite"><div class="k">Max FDP</div><div class="v" id="fV">--</div><div class="n" id="fN"></div><div class="n" id="fN2"></div></div>
+    <div class="readout" aria-live="polite"><div class="k">Max flight time</div><div class="v" id="fAV">--</div><div class="n" id="fAN"></div></div></div>
+    <label style="margin-top:18px">MAX TAXI <small>when planned to arrive within 30 minutes of the FDP limit · max taxi time before takeoff</small></label>
+    <div id="fLegs" class="pick" hidden></div>
+    <div class="crow"><label>1. FDP limit <small>mins<span id="fLa" hidden> · auto</span></small><input id="fL" inputmode="numeric" autocomplete="off" placeholder="780"></label>
+    <label>2. Accumulated FDP <small id="fAH">mins</small><input id="fA" inputmode="numeric" autocomplete="off" placeholder="660"></label></div>
+    <div class="crow"><label>3. Planned time enroute <small id="fEH">mins</small><input id="fE" inputmode="numeric" autocomplete="off" placeholder="80"></label>
+    <label>+ Est. taxi-in <small>mins<span id="fTa" hidden> · auto</span></small><input id="fT" inputmode="numeric" autocomplete="off" placeholder="10"></label></div>
+    <label>4. Extension <small>mins · 0–120 · if available</small><input id="fX" inputmode="numeric" autocomplete="off" value="0"></label>
+    <div class="chips" id="fXc"><button data-x="0">0</button><button data-x="30">30</button><button data-x="60">60</button><button data-x="120">120</button></div>
+    <div class="readout" aria-live="polite"><div class="k">Max taxi time</div><div class="v" id="fTV">--</div><div class="n" id="fTN"></div></div>
+    <p class="sub">For reference only — confirm your actual limits in the FOM / with the company. Table B is the line holder table (no reserve table). Deadhead segments and extra segments from a diversion don’t count; if the number of segments changes, recalculate with the actual number of segments and the original FDP start time.</p>
+    <p class="sub">FDP extensions: &lt;30 minutes — no restrictions · &gt;30 minutes — only once before a rest period of 30 consecutive hours free from all duty in any 168 consecutive hours. Extensions can only be applied if available.</p>
+    <p class="sub">If unforeseen operational circumstances arise after takeoff, you may exceed Table A and the cumulative limits (100 flight hours in any 672 consecutive hours · 1,000 in any 365 consecutive calendar days) to the extent needed to safely land at the next destination or alternate.</p>
   </div>
 </div>
 
@@ -1306,6 +1333,31 @@ const reportAt = d => {
   const hm = `${String(p.hour % 24).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
   return `${main} <span class="rp-mine">(${ymd(x) !== d.date ? `${p.month}/${p.day} ` : ''}<span class="rp">${tzIcon(k)}${hm}</span>)</span>`;
 };
+const FDP_B = [[0, [9, 9, 9, 9, 9, 9, 9]], [240, [10, 10, 10, 10, 9, 9, 9]], [300, [12, 12, 12, 12, 11.5, 11, 10.5]], [360, [13, 13, 12, 12, 11.5, 11, 10.5]], [420, [14, 14, 13, 13, 12.5, 12, 11.5]],
+  [720, [13, 13, 13, 13, 12.5, 12, 11.5]], [780, [12, 12, 12, 12, 11.5, 11, 10.5]], [1020, [12, 12, 11, 11, 10, 9, 9]], [1320, [11, 11, 10, 10, 9, 9, 9]], [1380, [10, 10, 10, 9, 9, 9, 9]]];
+const fdpMax = (rep, segs) => !Number.isInteger(rep) || rep < 0 || rep >= 1440 || !(segs >= 1) ? null : FDP_B.filter(r => r[0] <= rep).pop()[1][Math.min(Math.floor(segs), 7) - 1];
+const fltMax = rep => !Number.isInteger(rep) || rep < 0 || rep >= 1440 ? null : rep >= 300 && rep < 1200 ? 9 : 8;
+const maxTaxi = (lim, acc, enr, ext = 0) => lim - acc - enr + ext;
+const fdpSegs = legs => legs.filter(l => l.from !== l.to && !l.dhd && /\d/.test(l.flight || '')).length;
+const fdpOff = (z, x) => TZ_NODST.has(z) ? TZ_STD[TZ_APT[z]] * 60 : zoneOffAt(TZ_CLOCKS.find(c => c[0] === (TZ_STD[z] != null ? z : TZ_APT[z]))[1], x);
+const fdpWall = (z, x) => { const t = new Date(x + fdpOff(z, x) * 6e4); return { date: t.toISOString().slice(0, 10), min: t.getUTCHours() * 60 + t.getUTCMinutes() }; };
+const fdpAt = (z, date, min) => { const g = Date.parse(`${date}T00:00:00Z`) + min * 6e4; return g - fdpOff(z, g - fdpOff(z, g) * 6e4) * 6e4; };
+const fdpDst = (z, date, min) => {
+  const g = Date.parse(`${date}T00:00:00Z`) + min * 6e4, a = fdpOff(z, g - 12 * 36e5), b = fdpOff(z, g + 12 * 36e5);
+  if (a === b) return null;
+  const n = [a, b].filter(o => fdpOff(z, g - o * 6e4) === o).length;
+  return n === 2 ? 'overlap' : n === 0 ? 'gap' : null;
+};
+const fdpClock = s => {
+  s = String(s || '').trim().replace(/[hH.]/g, ':');
+  let h, m;
+  if (s.includes(':')) [h, m] = s.split(':').map(Number);
+  else if (/^\d{3,4}$/.test(s)) { h = +s.slice(0, -2); m = +s.slice(-2); }
+  else if (/^\d{1,2}$/.test(s)) { h = +s; m = 0; }
+  else return null;
+  return Number.isInteger(h) && Number.isInteger(m) && h >= 0 && h <= 23 && m >= 0 && m <= 59 ? h * 60 + m : null;
+};
+const fdpMin = s => { s = String(s || '').trim(); if (/^\d{1,4}$/.test(s)) return +s; const m = s.match(/^(\d{1,2}):([0-5]\d)$/); return m ? m[1] * 60 + +m[2] : null; };
 function inAgo(l, f) {
   const w = x => ((x % 1440) + 1440) % 1440, nz = x => w(x + 720) - 720;
   const fo = aptOff(l.from, l.date), ao = aptOff(l.to, l.date), dep = f.out || f.std || l.dep;
@@ -1894,7 +1946,7 @@ function render() {
   document.getElementById('calc').hidden = tab !== 'calc';
   document.getElementById('atis').hidden = tab !== 'atis';
   if (tab === 'atis') atisChips();
-  if (tab === 'calc') { today = ymd(Date.now()); calcLegs(); }
+  if (tab === 'calc') { today = ymd(Date.now()); calcLegs(); fdpFill(); }
   if (tab === 'calc' || tab === 'atis') { tripPinSync(); return skedSync(); }
   document.getElementById('view').innerHTML =
     tab === 'home' ? changesCard() + homeView() + incentiveCard()
@@ -2191,6 +2243,8 @@ document.querySelector('.calc-seg').addEventListener('click', e => {
   document.getElementById('cBlock').hidden = m !== 'block';
   document.getElementById('cTemp').hidden = m !== 'temp';
   document.getElementById('cXw').hidden = m !== 'xw';
+  document.getElementById('cFdp').hidden = m !== 'fdp';
+  if (m === 'fdp') fdpFill();
 });
 
 {
@@ -2244,6 +2298,110 @@ document.querySelector('.calc-seg').addEventListener('click', e => {
   };
   ['xR', 'xW'].forEach(id => $(id).addEventListener('input', calc));
   calc();
+}
+
+const fdp = { key: '', d: null, ms: null, z: null, dom: '', leg: '', man: new Set() };
+const FDP_DST = 'Daylight saving time changes at this time — enter the accumulated time yourself';
+const fdpPad = n => String(n).padStart(2, '0'), fdpHm = m => `${Math.floor(m / 60)}:${fdpPad(m % 60)}`;
+function fdpDay() {
+  const ds = (state.trips || []).flatMap(t => t.days.map(d => ({ t, d }))).filter(x => /^\d{1,2}:\d{2}$/.test(x.d.report || '') && x.d.legs.some(l => l.from !== l.to));
+  return ds.find(x => x.d.date === today) || ds.find(x => x.d.date === ltAdd(today, -1) && Date.now() < reportMs(x.d) + 16 * 36e5) || null;
+}
+const fdpPhoneZ = () => { const x = Date.now(), p = loc(x), mine = (Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - x) / 6e4; return (TZ_CLOCKS.find(([, zn]) => zoneOffAt(zn, x) === mine) || ['P'])[0]; };
+const fdpIcon = (z, x) => TZ_STD[z] != null ? tzIcon(z) : tzOf(z, ymd(x));
+const fdpShow = (z, x, base) => { const w = fdpWall(z, x), n = Math.round((Date.parse(w.date) - Date.parse(base)) / 864e5); return `${fdpIcon(z, x)}${fdpPad(Math.floor(w.min / 60))}:${fdpPad(w.min % 60)}${n > 0 ? ` +${n}` : ''}`; };
+const fdpLegs = d => d ? d.legs.filter(l => l.from !== l.to && !l.dhd && /\d/.test(l.flight || '')) : [];
+const fdpLegKey = l => `${l.date}-${l.no}-${l.from}-${l.to}`;
+function fdpFill() {
+  const $ = id => document.getElementById(id), x = fdpDay(), d = x && x.d;
+  const key = d ? `${x.t.pairing}-${d.date}-${d.report}-${d.legs.length}` : '';
+  if (key !== fdp.key) {
+    fdp.man.clear(); fdp.leg = ''; fdp.z = null; fdp.key = key;
+    if (!d) ['fR', 'fS', 'fL', 'fA', 'fE', 'fT'].forEach(id => { $(id).value = ''; });
+  }
+  fdp.d = d; fdp.ms = d ? reportMs(d) : null;
+  const first = x && x.t.days.flatMap(y => y.legs).find(l => l.from !== l.to);
+  fdp.dom = first && TZ_APT[first.from] ? first.from : '';
+  if (!fdp.z) fdp.z = fdp.dom || fdpPhoneZ();
+  const legs = fdpLegs(d), box = $('fLegs');
+  box.hidden = !legs.length;
+  box.classList.toggle('many', legs.length > 5);
+  box.innerHTML = legs.map(l => `<button data-k="${esc(fdpLegKey(l))}"${fdpLegKey(l) === fdp.leg ? ' class="on"' : ''}><b>${esc(l.flight)}</b>${esc(l.from)} ${esc(l.dep)}</button>`).join('');
+  $('fSrc').innerHTML = d ? `${esc(x.t.pairing)} · ${md(d.date)} · Report ${tzOf(d.legs.find(l => l.from !== l.to).from, d.date)}${esc(d.report)} ${esc(d.legs.find(l => l.from !== l.to).from)} local` : 'No duty today — enter the values yourself';
+  fdpCalc();
+}
+function fdpCalc() {
+  const $ = id => document.getElementById(id), man = id => fdp.man.has(id), d = fdp.d, z = fdp.z;
+  const set = (id, v) => { if (!man(id)) $(id).value = v; };
+  if (d) { const w = fdpWall(z, fdp.ms); set('fR', `${fdpPad(Math.floor(w.min / 60))}${fdpPad(w.min % 60)}`); set('fS', String(fdpSegs(d.legs))); }
+  $('fRa').hidden = !d || man('fR'); $('fSa').hidden = !d || man('fS');
+  document.querySelectorAll('#fZ button').forEach(b => b.classList.toggle('on', b.dataset.z === (TZ_STD[z] != null ? z : TZ_APT[z])));
+  $('fZH').innerHTML = TZ_STD[z] != null ? '' : `${esc(z)} · first departure of the trip`;
+  const rep = fdpClock($('fR').value), segs = /^\d{1,2}$/.test($('fS').value.trim()) ? +$('fS').value.trim() : null;
+  const repMs = rep == null ? null : d && !man('fR') ? fdp.ms : fdpAt(z, fdpWall(z, d ? fdp.ms : Date.now()).date, rep);
+  const base = repMs == null ? '' : fdpWall(z, repMs).date;
+  const rApt = d && d.legs[0]?.from, repDst = rep == null ? null : d && !man('fR') ? (TZ_APT[rApt] ? fdpDst(rApt, d.date, mins(d.report)) : null) : fdpDst(z, fdpWall(z, d ? fdp.ms : Date.now()).date, rep);
+  const lim = rep == null || !(segs >= 1) ? null : fdpMax(rep, segs), now = Date.now();
+  $('fN2').textContent = '';
+  if (rep == null) { $('fV').textContent = '--'; $('fN').textContent = 'Check the report time'; }
+  else if (lim == null) { $('fV').textContent = '--'; $('fN').textContent = 'Check the number of segments'; }
+  else {
+    const end = repMs + lim * 36e5, gone = Math.round((now - repMs) / 6e4);
+    $('fV').textContent = fdpHm(lim * 60);
+    $('fN').innerHTML = repDst ? `${segs >= 7 ? '7+' : segs} seg` : `${segs >= 7 ? '7+' : segs} seg · ends ${fdpShow(z, end, base)}`;
+    $('fN2').textContent = repDst ? FDP_DST : gone < 0 ? (gone > -1440 ? `Report in ${fdpHm(-gone)}` : '') : gone > 1440 ? '' : gone <= lim * 60 ? `${fdpHm(gone)} so far · ${fdpHm(lim * 60 - gone)} left` : `${fdpHm(gone)} so far · ${fdpHm(gone - lim * 60)} over`;
+  }
+  $('fN2').hidden = !$('fN2').textContent;
+  const fa = fltMax(rep);
+  $('fAV').textContent = fa == null ? '--' : fdpHm(fa * 60);
+  const blk = fdpLegs(d).map(l => blockMin(l.block)).filter(v => v != null), sum = blk.reduce((a, b) => a + b, 0);
+  $('fAN').textContent = fa == null ? '' : d && blk.length ? `Planned block ${fdpHm(sum)} · ${sum <= fa * 60 ? `${fdpHm(fa * 60 - sum)} left` : `${fdpHm(sum - fa * 60)} over`}` : rep >= 300 && rep < 1200 ? 'Report 0500–1959' : 'Report 2000–0459';
+  const leg = fdpLegs(d).find(l => fdpLegKey(l) === fdp.leg);
+  set('fL', lim == null ? '' : String(lim * 60));
+  let outMs = null, accTxt = 'mins';
+  let outDst = null;
+  if (leg) { const o = ltTimes(d).legs.get(leg)?.out; outMs = o ? aptMs(o.apt, o.date, o.hm) : null; outDst = o && TZ_APT[o.apt] ? fdpDst(o.apt, o.date, mins(o.hm)) : null; if (outMs != null) accTxt = `mins · at ${esc(leg.flight)} OUT ${tzOf(leg.from, leg.date)}${esc(o.hm)}`; }
+  else if (repMs != null && now >= repMs && now - repMs < 1440 * 6e4) { outMs = now; accTxt = 'mins · as of now'; }
+  if (repDst || outDst) { outMs = null; accTxt = `mins · ${FDP_DST}`; }
+  set('fA', outMs == null || repMs == null ? '' : String(Math.max(0, Math.round((outMs - repMs) / 6e4))));
+  if (man('fA')) accTxt = 'mins';
+  $('fAH').innerHTML = accTxt;
+  const r = leg && state.releases[`${leg.date}-${leg.flight}-${leg.from}`], ete = r && r.dest && r.dest.ete;
+  set('fE', leg ? String(ete != null ? ete : blockMin(leg.block) ?? '') : '');
+  set('fT', leg ? String(ete != null ? 10 : 0) : '');
+  $('fEH').textContent = !leg || man('fE') ? 'mins' : ete != null ? 'mins · Release ETE' : 'mins · block (incl. taxi)';
+  $('fLa').hidden = lim == null || man('fL'); $('fTa').hidden = !leg || man('fT');
+  const L = fdpMin($('fL').value), A = fdpMin($('fA').value), E = fdpMin($('fE').value), T = fdpMin($('fT').value || '0'), X = fdpMin($('fX').value || '0');
+  if ([L, A, E, T, X].includes(null)) { $('fTV').textContent = '--'; $('fTN').textContent = 'Fill in every box'; return; }
+  if (X > 120) { $('fTV').textContent = '--'; $('fTN').textContent = 'Extension is up to 120 minutes'; return; }
+  const mt = maxTaxi(L, A, E + T, X);
+  if (mt >= 0) {
+    $('fTV').textContent = `${mt} min`;
+    const from = man('fA') ? (repMs == null || repDst ? null : repMs + A * 6e4) : outMs;
+    const tz = leg && TZ_APT[leg.from] ? leg.from : z;
+    $('fTN').innerHTML = from == null ? '' : `Take off by ${fdpShow(tz, from + mt * 6e4, fdpWall(tz, from).date)}`;
+  } else {
+    $('fTV').textContent = `−${-mt} min`;
+    $('fTN').textContent = X ? `Even with a ${X} min extension, ${-mt} min short` : `Not possible without an extension — ${-mt} min short`;
+  }
+}
+{
+  const $ = id => document.getElementById(id);
+  ['fR', 'fS', 'fL', 'fA', 'fE', 'fT'].forEach(id => $(id).addEventListener('input', () => { fdp.man.add(id); if (id === 'fR' || id === 'fS') fdp.man.delete('fL'); fdpCalc(); }));
+  $('fX').addEventListener('input', fdpCalc);
+  const tick = () => { if (!document.hidden && tab === 'calc' && !$('cFdp').hidden) fdpCalc(); };
+  setInterval(tick, 6e4);
+  document.addEventListener('visibilitychange', tick);
+  $('fXc').addEventListener('click', e => { if (e.target.dataset.x != null) { $('fX').value = e.target.dataset.x; fdpCalc(); } });
+  $('fZ').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; fdp.z = b.dataset.z; fdpCalc(); });
+  $('fLegs').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    fdp.leg = fdp.leg === b.dataset.k ? '' : b.dataset.k;
+    ['fA', 'fE', 'fT'].forEach(id => fdp.man.delete(id));
+    $('fLegs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === fdp.leg));
+    fdpCalc();
+  });
 }
 
 {
@@ -2344,6 +2502,7 @@ function syncStep(t, run) {
 const scriptOld = () => { const v = scriptCur(); return !!(!IN_APP && scriptLatest && (v || state.syncedAt) && v !== 'bookmark' && !(v >= scriptLatest)); };
 const installUrl = () => PAGES + 'install.html' + '?ret=' + encodeURIComponent(document.getElementById('home').href);
 const CHANGES = [
+  ['12/04', 'Calculator: new FDP tab — the max flight duty period for your report time and number of flight segments, the max flight time, and the max taxi time before takeoff. Report time and segments fill in from today’s schedule and can be changed by hand (for reference only)'],
   ['11/23', 'Home: a flight with no Flow times (a deadhead, for example) now has a Done button, so you can move on to your next flight right after you land instead of waiting an hour past the scheduled arrival (Undo is in the legs list)'],
   ['11/17', 'LogTen: a leg that leaves after midnight now goes to LogTen with the next day’s date (it used to go with the date the duty day started)'],
   ['11/13', 'Sync: a slow or stuck Flow or Release no longer holds up the whole sync (each request has a time limit; the rest is saved), and a finished trip from yesterday is not re-read'],
