@@ -356,6 +356,14 @@
   .ot { display:inline-block; text-align:center; line-height:1.25; font-size:11px; font-weight:700; border-radius:7px; padding:2px 7px; white-space:nowrap; }
   .ot.ok { color:#0e9f6e; background:rgba(14,159,110,.12); }
   .ot.late { color:var(--warn); background:rgba(240,68,82,.12); }
+  /* EDCT 한 줄 (FAA 공개 자료) — 없으면 칸째 숨긴다 */
+  .edct { font-size:13px; font-weight:500; line-height:1.35; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .edct:empty { display:none; }
+  .edct .edct-on { color:var(--warn); } .edct .edct-on b { font-weight:800; } .edct .edct-nas { color:var(--warn); }
+  .edct small { display:block; font-size:11px; color:var(--mute); font-weight:400; margin-top:1px; }
+  .leg > summary > .edct { grid-column:1 / -1; margin-top:-6px; }
+  .hero .edct { margin-top:10px; padding:8px 11px; border-radius:12px; background:rgba(255,255,255,.16); font-size:14px; }
+  .hero .edct .edct-on, .hero .edct .edct-nas { color:#fff; } .hero .edct small { color:rgba(255,255,255,.75); }
   .ot.done { color:var(--mute); background:var(--soft); }
   .shk { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-top:1px solid var(--line); }
   .shcode { font:700 18px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.08em; margin-top:2px; }
@@ -1199,7 +1207,7 @@ function settingsView() {
     return `<label class="setrow"><input type="checkbox" class="sw" role="switch" data-f="${id}"${relShow.includes(id) ? ' checked' : ''}><span class="k">${k}</span><span class="v">${v}${sub ? ` <small>${sub}</small>` : ''}</span>${num(i)}</label>`;
   }).join('');
   const page = (t, body) => `<div class="set-head"><button class="set-back" data-st="list">${SET_BACK}설정</button><h2>${t}</h2></div>${body}`;
-  if (setTab === 'notif' && wakeBox()) return page('Notifications', wakeBox());
+  if (setTab === 'notif' && (wakeBox() || eaBox())) return page('Notifications', wakeBox() + eaBox());
   if (setTab === 'upd') return page(IN_APP ? 'Update history' : '업데이트', scriptBox());
   if (setTab === 'watch' && doorKey && !IN_APP) return page('Apple Watch', watchBox()); // 앱 설정에는 Apple Watch 안내를 두지 않는다
   if (setTab === 'key') return page('도어 키', keyBox());   // 웹에서도 키만 지우거나 넣을 수 있게 (목록에는 줄이 없다 — 숨은 다섯 번 누르기로만)
@@ -1212,7 +1220,7 @@ function settingsView() {
   const row = (st, ico, k, right = '') => `<button class="set-row" data-st="${st}">${setIco(ico)}<span class="set-k">${k}</span>${right}${SET_CHEV}</button>`;
   const val = v => `<span class="set-v">${v}</span>`;
   const w = document.documentElement.dataset.cbWake;
-  const g1 = (wakeBox() ? row('notif', 'bell', 'Notifications', val(w === '1' ? 'On' : 'Off')) : '') + hotelBtn();
+  const g1 = (wakeBox() ? row('notif', 'bell', 'Notifications', val(w === '1' ? 'On' : 'Off')) : eaBox() ? row('notif', 'bell', 'Notifications') : '') + hotelBtn();
   const g2 = row('rel', 'list', 'Release 항목', val(`${relShow.filter(id => REL_FIELDS.some(f => f[0] === id)).length}/${REL_FIELDS.length}개`))
     + (IN_APP ? row('upd', 'clock', `Update history${badge(newUpd())}`) : row('upd', 'sync', '업데이트', scriptOld() ? '<span class="set-v need">업데이트 필요</span>' : ''))
     + row('fb', 'chat', `피드백${badge(newFb())}`);
@@ -1670,6 +1678,7 @@ function dayBlock(trip, d, fold) {
             <span>${esc(l.from)}→${esc(l.to)} <span class="sub">${tzOf(l.from, l.date)}${esc(l.dep)}–${tzOf(l.to, l.date)}${esc(l.arr)}</span></span>
             <span>${ot}</span>
             <span class="r">${l.tail ? `<span>${esc(l.tail)}</span>` : ''}<span>${esc(l.block)}</span></span>
+            ${l.dhd ? '' : edctBox(legKey(l, d.date))}
           </summary>
           <div class="legbody">
             ${legTabs(
@@ -1820,14 +1829,15 @@ function homeView() {
       <div class="hx-facts">
         <div><span>GATE</span><b>${esc(nf.depGate || '—')} → ${esc(nf.arrGate || '—')}</b></div>
         <div><span>TAIL</span><b>${esc(n.tail || '—')}</b></div>
-        <div><span>${nl >= 5 ? 'ETD' : 'STD'}</span><b${nl >= 5 ? ' class="late"' : ''}>${esc(nl >= 5 ? nf.etd : n.dep)}${nl >= 5 ? ` <small>+${fmtHM(nl)}</small>` : ''}</b></div></div>`
+        <div><span>${nl >= 5 ? 'ETD' : 'STD'}</span><b${nl >= 5 ? ' class="late"' : ''}>${esc(nl >= 5 ? nf.etd : n.dep)}${nl >= 5 ? ` <small>+${fmtHM(nl)}</small>` : ''}</b></div></div>
+      ${n.dhd ? '' : edctBox(legKey(n, d.date))}`
     : `<div class="hx-lbl">오늘 비행 끝</div><div class="hx-done">Release ${esc(d.release || '—')}</div>`;
   const rows = legs.map((l, i) => {
     const f = fl(l), lt = late(f);
     return `<div class="tl${i === nextI ? ' next' : ''}${f.in ? ' done' : ''}">
       <span class="dot"></span>
       <div class="tl-main"><div class="tl-top"><b>${esc(l.from)} → ${esc(l.to)}</b><span class="tl-fl">${esc(l.flight)}${!l.dhd && state.releases[`${l.date}-${l.flight}-${l.from}`] ? ' · R' : ''}</span></div>
-        <div class="tl-sub">${tzOf(l.from, l.date)}${esc(l.dep)}–${tzOf(l.to, l.date)}${esc(l.arr)}${lt >= 5 ? ` · <b class="late">ETD ${esc(f.etd)}</b>` : ''}${st(f) ? ` · ${esc(st(f))}` : ''}${legNoFlowEnd(l, f, lt0[i], d.date) === 'hand' ? ` <button class="lundo" data-lundo="${esc(legKey(l, d.date))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${'되돌리기'}</button>` : ''}</div></div>
+        <div class="tl-sub">${tzOf(l.from, l.date)}${esc(l.dep)}–${tzOf(l.to, l.date)}${esc(l.arr)}${lt >= 5 ? ` · <b class="late">ETD ${esc(f.etd)}</b>` : ''}${st(f) ? ` · ${esc(st(f))}` : ''}${legNoFlowEnd(l, f, lt0[i], d.date) === 'hand' ? ` <button class="lundo" data-lundo="${esc(legKey(l, d.date))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${'되돌리기'}</button>` : ''}</div>${l.dhd || i === nextI ? '' : edctBox(legKey(l, d.date))}</div>
       <span class="tl-dh">${l.dhd ? '<span class="tag">DH</span>' : ''}</span>
       <div class="tl-gate"><span>GATE</span>${esc(f.depGate || '—')}</div></div>`;
   }).join('');
@@ -1917,6 +1927,147 @@ function legCd(n, nf, t, between) {
   return `<div class="leg-cd" data-ms="${t.dep}" data-back="${between ? back : ''}" data-noetd="${etd ? '' : '1'}"><div class="hx-lbl">${'출발까지'} · ${esc(n.flight)}</div><div class="cd">${legLeft(t.dep, !etd)}</div>
     <div class="hx-when">${src}</div>${between ? `<div class="hx-when">${'돌아갈 시각'} ${tzOf(n.from, n.date)}${aptHm(n.from, back)} <span class="lc-left">(${'출발 −35분'} · <i>${backLeft(back)}</i>)</span></div>` : ''}</div>`;
 }
+var EDCT_BEFORE = 8 * 36e5, EDCT_AFTER = 6 * 36e5, EDCT_EVERY = 6e4, EDCT_KEEP = 5 * 6e4;
+var edctData = {};   // 편 키(legKey) → { at, okAt, r, leg }
+var EDCT_TXT = { est: '추정', gs: '그라운드 스톱', until: '~', avg: '평균', max: '최대', dep: '출발 지연', arr: '도착 지연', note: 'FAA 공개 자료 · 회사(디스패치) EDCT 가 항상 우선' };
+function edctLegs(before = EDCT_BEFORE) {
+  const now = Date.now(), out = [];
+  dutyDays().forEach(({ d }) => {
+    if (Math.abs(Date.parse(d.date + 'T12:00:00Z') - now) > 2 * 864e5) return;   // 어제·오늘·내일 근무만 따져 본다
+    const legs = d.legs.filter(l => l.from !== l.to);
+    if (!legs.length) return;
+    const lt = dutyTimes(d).times;
+    legs.forEach((l, i) => {
+      const f = flowOf(l), t = lt[i];
+      if (l.dhd || f.out || f.in || !t || t.dep == null || !/\d/.test(l.flight || '')) return;
+      const std = wallMs(l.from, l.date || d.date, l.dep) ?? t.dep;
+      if (now < t.dep - before || now > Math.max(std, t.dep) + EDCT_AFTER) return;
+      out.push({ l, day: d.date, k: legKey(l, d.date), dep: t.dep, std, etd: !!flowEtd(f) });
+    });
+  });
+  return out;
+}
+function edctPoll() {
+  if (document.hidden || typeof RELAY === 'undefined') return;
+  const now = Date.now();
+  edctLegs().forEach(x => {
+    const old = edctData[x.k];
+    if (old && (now - old.at < EDCT_EVERY || (old.r && old.r.departed))) { old.leg = x; return; }
+    const cur = edctData[x.k] = Object.assign({ okAt: 0, r: null }, old, { at: now, leg: x });
+    const cs = 'SKW' + String(x.l.flight).replace(/\D/g, '');
+    fetch(`${RELAY}?f=edct&cs=${cs}&dep=${encodeURIComponent(icao(x.l.from))}&arr=${encodeURIComponent(x.l.to)}&t=${x.std}`)
+      .then(r => r.json()).then(r => {
+        if (!r || !r.ok) throw new Error('no data');
+        if (r.nasFail) r.nas = cur.r && Date.now() - (cur.nasAt || 0) <= EDCT_KEEP ? cur.r.nas || [] : [];
+        else cur.nasAt = Date.now();
+        cur.r = r; cur.okAt = Date.now();
+      })
+      .catch(() => { if (Date.now() - cur.okAt > EDCT_KEEP) cur.r = null; })
+      .then(edctPaint);
+  });
+}
+function edctDur(s) {
+  s = String(s || '');
+  const h = /(\d+)\s*hour/i.exec(s), m = /(\d+)\s*min/i.exec(s);
+  if (!h && !m) return s;
+  return `${/less/i.test(s) ? '<' : ''}${h ? h[1] + 'h' : ''}${m ? (h ? m[1].padStart(2, '0') : m[1]) + 'm' : ''}`;
+}
+function edctNasText(x) {
+  const T = EDCT_TXT, why = x.reason ? ` · ${x.reason.slice(0, 40)}` : '';
+  if (x.kind === 'gs') return `${x.apt} ${T.gs}${x.end ? ` ${T.until} ${x.end.replace(/\.$/, '')}` : ''}${why}`;
+  if (x.kind === 'gdp') return `${x.apt} GDP${x.avg ? ` · ${T.avg} ${edctDur(x.avg)}` : ''}${x.max ? ` · ${T.max} ${edctDur(x.max)}` : ''}${why}`;
+  const rng = [x.min, x.max].filter(Boolean).map(edctDur).join('–');
+  return `${x.apt} ${x.kind === 'dep' ? T.dep : T.arr}${rng ? ` ${rng}` : ''}${x.trend ? ` · ${x.trend.toLowerCase()}` : ''}${why}`;
+}
+function edctHtml(k) {
+  const x = edctData[k], r = x && x.r;
+  if (!r || r.departed) return '';
+  const l = x.leg.l, note = `<small>${EDCT_TXT.note}</small>`;
+  if (r.found && r.edct) {
+    const z = new Date(r.edct).toISOString().slice(11, 16).replace(':', ''), diff = Math.round((r.edct - x.leg.dep) / 6e4);
+    return `<span class="edct-on"><b>EDCT ${z}Z</b> ${tzOf(l.from, l.date || x.leg.day)}${aptHm(l.from, r.edct)}${r.kind === 'gdp' ? ` · <i>${EDCT_TXT.est}</i>` : ''} · ${x.leg.etd ? 'ETD' : 'STD'} ${diff < 0 ? '−' : '+'}${fmtHM(Math.abs(diff))}</span>${note}`;
+  }
+  const order = { gs: 0, gdp: 1, arr: 2, dep: 3 }, n = (r.nas || []).filter(y => y && order[y.kind] != null).sort((a, b) => order[a.kind] - order[b.kind])[0];
+  return n ? `<span class="edct-nas">${esc(edctNasText(n))}</span>${note}` : '';
+}
+function edctBox(k) { return `<div class="edct" data-edct="${esc(k)}">${edctHtml(k)}</div>`; }
+function edctPaint() {
+  if (typeof document === 'undefined' || !document) return;   // 답이 오기 전에 창이 닫힌 경우
+  document.querySelectorAll('[data-edct]').forEach(el => { const h = edctHtml(el.dataset.edct); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } });
+}
+var EA_ON = 'cbEdctAlert', EA_SENT = 'cbEdctSent', EA_SEC = 'cbEdctSec', EA_OFF = 'cbEdctOffWait', EA_EVERY = 30 * 6e4, eaFid = '', eaAsked = false, eaFailAt = 0, eaOffTry = 0;
+function eaSec() {
+  let x = '';
+  try { x = localStorage.getItem(EA_SEC) || ''; } catch (e) {}
+  if (!/^[0-9a-f]{32,128}$/.test(x)) {
+    const a = new Uint8Array(24); crypto.getRandomValues(a);
+    x = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(EA_SEC, x); } catch (e) {}
+  }
+  return x;
+}
+var EA_TXT = { wait: '이미 올린 편의 알림은 24시간까지 더 올 수 있습니다.', k: 'EDCT 알림', x: '출발 8시간 전부터 FAA 공개 자료로 내 편에 EDCT 가 생기거나, 15분 넘게 바뀌거나, 풀리면 알림이 옵니다. 켜 두면 앞으로 24시간 안의 내 편(편명·출발·도착 공항·예정 출발 시각)과 이 기기의 알림 주소만 서버에 올리고, 끄면 서버에서 지웁니다. 회사(디스패치) EDCT 가 항상 우선입니다.' };
+function eaApp() { return window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.cbpush; }   // fcmApp 은 이 줄보다 뒤에 정의된다
+function eaOn() { try { return localStorage.getItem(EA_ON) !== '0'; } catch (e) { return true; } }
+function eaSent() { try { return JSON.parse(localStorage.getItem(EA_SENT)) || null; } catch (e) { return null; } }
+function eaLegs() {
+  return edctLegs(24 * 36e5).map(x => ({ cs: 'SKW' + String(x.l.flight).replace(/\D/g, ''), dep: icao(x.l.from), arr: x.l.to, t: x.std })).slice(0, 8);
+}
+function eaSync(force) {
+  if (!eaApp() || typeof RELAY === 'undefined') return;
+  if (!eaOn()) { eaOffRetry(); return; }
+  if (!eaFid) { if (!eaAsked) { eaAsked = true; eaApp().postMessage({ cmd: 'on' }); } return; }
+  const legs = eaLegs(), body = JSON.stringify(legs), sent = eaSent();
+  if (sent && sent.fid === eaFid && sent.legs === body && (!legs.length || (!force && Date.now() - sent.at < EA_EVERY))) return;
+  if (!force && Date.now() - eaFailAt < EA_EVERY) return;   // 거절·실패 뒤에는 30분에 한 번만 다시
+  const fid = eaFid;
+  fetch(RELAY, { method: 'POST', body: JSON.stringify({ f: 'edctLegs', token: fid, sec: eaSec(), legs }) }).then(r => r.json()).then(r => {
+    if (!r.ok) throw new Error(r.error);
+    eaFailAt = 0;
+    try { localStorage.setItem(EA_SENT, JSON.stringify({ fid, legs: body, at: Date.now() })); } catch (e) {}
+  }).catch(() => { eaFailAt = Date.now(); });
+}
+function eaWait() { try { const w = JSON.parse(localStorage.getItem(EA_OFF)); return w && Date.now() < w.until ? w : null; } catch (e) { return null; } }
+function eaOffSend(fid) {
+  eaOffTry = Date.now();
+  if (!fid) return;   // 토큰을 모르면 지울 수 없다 — 24시간 줄만 (토큰이 오면 다시 보낸다)
+  fetch(RELAY, { method: 'POST', body: JSON.stringify({ f: 'edctOff', token: fid, sec: eaSec() }) }).then(r => r.json()).then(r => {
+    if (r && r.ok && r.removed) { try { localStorage.removeItem(EA_OFF); } catch (e) {} if (typeof render === 'function') render(); }
+  }).catch(() => {});
+}
+function eaOff() {
+  const sent = eaSent(), fid = eaFid || (sent && sent.fid) || '';
+  try { localStorage.setItem(EA_ON, '0'); localStorage.removeItem(EA_SENT); localStorage.setItem(EA_OFF, JSON.stringify({ fid, until: Date.now() + 24 * 36e5 })); } catch (e) {}
+  eaOffSend(fid);
+  if (eaApp() && !localStorage.getItem('cbFcmSent')) eaApp().postMessage({ cmd: 'off' });
+  eaFid = ''; eaAsked = false;
+}
+function eaOffRetry() {
+  const w = eaWait();
+  if (!w) { try { if (localStorage.getItem(EA_OFF)) localStorage.removeItem(EA_OFF); } catch (e) {} return; }
+  if (eaOn() || Date.now() - eaOffTry < EA_EVERY) return;
+  eaOffSend(w.fid);
+}
+addEventListener('cbfcm', e => {
+  if (!e.detail) return;
+  if (eaOn()) { eaFid = String(e.detail); eaSync(true); return; }
+  const w = eaWait();   // 꺼짐을 기다리는데 토큰을 몰랐으면 이제 보낸다
+  if (w && !w.fid) { try { localStorage.setItem(EA_OFF, JSON.stringify({ fid: String(e.detail), until: w.until })); } catch (er) {} eaOffSend(String(e.detail)); }
+});
+function eaBox() {
+  if (!eaApp()) return '';
+  const on = eaOn();
+  return `<label class="card wake-row"><span class="wake-top"><span class="wake-k">${EA_TXT.k}</span><span class="wake-v" id="eaV">${on ? 'On' : 'Off'}</span><input type="checkbox" id="eaSw" role="switch"${on ? ' checked' : ''}></span>
+    <span class="wake-x">${EA_TXT.x}</span>${!on && eaWait() ? `<span class="wake-x ea-wait" id="eaWait">${EA_TXT.wait}</span>` : ''}</label>`;
+}
+document.addEventListener('change', e => {
+  if (e.target.id !== 'eaSw') return;
+  const v = document.getElementById('eaV');
+  if (v) v.textContent = e.target.checked ? 'On' : 'Off';
+  if (e.target.checked) { try { localStorage.setItem(EA_ON, '1'); localStorage.removeItem(EA_OFF); } catch (er) {} eaSync(true); } else { eaOff(); render(); }
+});
+setInterval(() => { edctPoll(); if (!document.hidden) eaSync(); }, EDCT_EVERY);
+document.addEventListener('visibilitychange', () => { edctPoll(); if (!document.hidden) eaSync(); });
 window.cbSyncHint = () => {
   const cd = curDuty(); if (!cd) return null;
   const legs = cd.d.legs.filter(l => l.from !== l.to), lt = dutyTimes(cd.d).times, i = nextLegIdx(legs, lt, cd.d.date);
@@ -2013,6 +2164,7 @@ function render() {
   legsOpened();
   skedSync();
   tripPinSync();
+  try { edctPoll(); eaSync(); } catch (e) {}   // 처음 그릴 때는 아직 정의 전일 수 있다
 }
 function legsOpened() {
   const open = [...document.querySelectorAll('#view details.leg[open]')];
@@ -2556,6 +2708,7 @@ function syncStep(t, run) {
 const scriptOld = () => { const v = scriptCur(); return !!(!IN_APP && scriptLatest && (v || state.syncedAt) && v !== 'bookmark' && !(v >= scriptLatest)); };
 const installUrl = () => PAGES + 'install.html' + '?ret=' + encodeURIComponent(document.getElementById('home').href);
 const CHANGES = [
+  ['12/05', 'EDCT (FAA public data) on your flights, and EDCT alerts you can turn off in Settings > Notifications'],
   ['12/05', 'Settings: now a list. Tap an item to open its own page, with a back button to the list.'],
   ['12/04', 'Calculator: new FDP tab — the max flight duty period for your report time and number of flight segments, the max flight time, and the max taxi time before takeoff. Report time and segments fill in from today’s schedule and can be changed by hand (for reference only)'],
   ['11/23', 'Home: a flight with no Flow times (a deadhead, for example) now has a Done button, so you can move on to your next flight right after you land instead of waiting an hour past the scheduled arrival (Undo is in the legs list)'],
@@ -3086,16 +3239,20 @@ function doorLoad() {
 }
 function doorGrow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + 'px'; }
 document.addEventListener('input', e => { if (e.target.matches?.('.door-card textarea')) doorGrow(e.target); });
+let doorDraft = null;   // { apt, codes } — 저장에 실패한 입력
+const pubKeep = doors => { pubData = { doors, at: Date.now() }; try { localStorage.setItem('cbPubDoors', JSON.stringify(pubData)); } catch (e) {} };
 function doorSave(apt, codes) {
   if (!jetOk()) return;
-  const ps = pubSide(), say = t => { if (ps) pubMsg = t; else doorMsg = t; };
+  const ps = pubSide(), both = !!(doorKey && ps), say = t => { if (ps) pubMsg = t; else doorMsg = t; };
+  doorDraft = doorKey ? { apt, codes } : null;   // 키 없는 사람은 예전 그대로
   say('저장하는 중…'); render();
-  fetch(RELAY, { method: 'POST', body: JSON.stringify(doorKey && !ps ? { f: 'door', dk: doorKey, apt, codes } : { f: 'pubDoor', apt, codes }) }).then(r => r.json()).then(r => {
+  fetch(RELAY, { method: 'POST', body: JSON.stringify(both ? { f: 'doorBoth', dk: doorKey, apt, codes } : doorKey ? { f: 'door', dk: doorKey, apt, codes } : { f: 'pubDoor', apt, codes }) }).then(r => r.json()).then(r => {
+    if (r.doors && both) doorKeep({ doors: r.doors, who: (doorData || {}).who, at: Date.now() });   // 내 목록만 저장된 경우도 그 상태를 보여 준다
     if (!r.ok) throw new Error(r.error);
-    if (ps) { pubData = { doors: r.doors, at: Date.now() }; try { localStorage.setItem('cbPubDoors', JSON.stringify(pubData)); } catch (e) {} }
-    else doorKeep({ doors: r.doors, who: (doorData || {}).who, at: Date.now() });
-    doorEdit = null; say(`${esc(apt)} 저장했습니다`);
-  }).catch(err => { say(`저장 실패: ${esc(err.message)} — 인터넷 연결을 확인하고 다시 저장하세요`); })
+    if (both) pubKeep(r.pub || {});
+    else doorKeep({ doors: r.doors, who: (doorData || {}).who, at: Date.now() });   // 내 목록 (키 없는 사람의 doorData 는 공용 목록)
+    doorEdit = null; doorDraft = null; say(both ? `${esc(apt)} 저장했습니다 (내 목록 · 공용 목록)` : doorKey ? `${esc(apt)} 저장했습니다 (내 목록)` : `${esc(apt)} 저장했습니다`);
+  }).catch(err => { say(`저장 실패: ${esc(err.message)} — ${both ? '두 목록이 다를 수 있습니다. ' : ''}인터넷 연결을 확인하고 다시 저장하세요`); })
     .then(render);
 }
 function doorView() {
@@ -3120,14 +3277,14 @@ function doorView() {
   if (doorEdit && !ids.includes(doorEdit)) ids.unshift(doorEdit);
   const when = x => x ? new Date(x).toLocaleDateString('ko-KR', { timeZone: ZONE, month: 'numeric', day: 'numeric' }) : '';
   const card = id => {
-    const d = doors[id] || {}, ed = doorEdit === id;
+    const d = doors[id] || {}, ed = doorEdit === id, dr = ed && doorDraft && doorDraft.apt === id ? doorDraft.codes : null, dv = k => (dr ? dr[k] : d[k]) || '';
     const cells = ed
-      ? `<div class="door-edit">${DOOR_CARRIERS.map(c => `<label><span class="c">${c}</span><textarea data-dc="${c}" rows="2" maxlength="${doorKey && !ps ? 300 : 120}" autocomplete="off" autocapitalize="characters">${esc(d[c] || '')}</textarea></label>`).join('')}</div>`
+      ? `<div class="door-edit">${DOOR_CARRIERS.map(c => `<label><span class="c">${c}</span><textarea data-dc="${c}" rows="2" maxlength="${doorKey ? 300 : 120}" autocomplete="off" autocapitalize="characters">${esc(dv(c))}</textarea></label>`).join('')}</div>`
       : `<div class="door-codes">${DOOR_CARRIERS.map(c => `<div><div class="c">${c}</div><div class="v">${esc(d[c] || '—').replace(/,\s*/g, ', ')}</div></div>`).join('')}</div>`;
     return `<div class="door-card${mine.includes(id) ? ' mine' : ''}" data-apt="${esc(id)}">
       <div class="hd"><span><span class="apt">${aptLink(id)}</span> <span class="sub">${esc(city(id))}</span></span><span class="sub">${id === doorHere ? '<span class="ok-tag door-new" data-testid="here">📍 지금 여기</span> ' : ''}${ps && fresh(id) ? '<span class="ok-tag door-new">New</span> ' : ''}${d.by ? `${esc(d.by)} · ${when(d.at)}` : d.at ? when(d.at) : ''}</span></div>
       ${cells}
-      ${ed ? `<textarea data-dc="note" rows="2" maxlength="300" placeholder="메모 (위치 등)">${esc(d.note || '')}</textarea>
+      ${ed ? `<textarea data-dc="note" rows="2" maxlength="300" placeholder="메모 (위치 등)">${esc(dv('note'))}</textarea>
         <div class="door-btns"><button class="on" data-door="save">저장</button><button data-door="cancel">취소</button><span class="sub">넷 다 비우고 저장하면 목록에서 빠집니다</span></div>`
       : `${d.note ? `<div class="door-note">${esc(d.note)}</div>` : ''}<div class="door-btns"><button data-door="edit">✎ 수정</button></div>`}
     </div>`;
@@ -3161,8 +3318,8 @@ document.addEventListener('click', e => {
     if (!/^[A-Z0-9]{3,4}$/.test(id)) { doorMsg = '공항 코드는 3~4글자로 넣어 주세요'; render(); return; }
     doorEdit = id; doorQ = ''; render();
   }
-  if (act === 'edit') { doorEdit = apt; render(); }
-  if (act === 'cancel') { doorEdit = null; render(); }
+  if (act === 'edit') { doorEdit = apt; doorDraft = null; render(); }
+  if (act === 'cancel') { doorEdit = null; doorDraft = null; render(); }
   if (act === 'save') {
     const codes = {};
     cardEl.querySelectorAll('[data-dc]').forEach(i => { codes[i.dataset.dc] = i.value.trim(); });
