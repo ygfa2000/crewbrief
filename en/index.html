@@ -374,21 +374,49 @@
   .seg { gap:6px; background:none; padding:0; border-radius:0; }
   .seg button { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--mute); font:600 13px 'Pretendard Variable',Pretendard,sans-serif; padding:9px 4px; }
   .seg button.on { background:var(--accsoft); color:var(--acc); border-color:var(--acc); }
-  /* ⚙ 격자의 Hotel info 칸(누름 없음 · 둘째 줄에 마지막 결과 — 칸 전체 너비로 한 줄) + 오른쪽 작은 둥근 ↻ 단추 (앱 Build 16) */
-  .seg .hotel-cell { display:flex; align-items:center; gap:4px; min-width:0; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--mute); font:600 13px 'Pretendard Variable',Pretendard,sans-serif; padding:1px 1px 1px 8px; cursor:default; }
-  .seg .hotel-cell .lb { white-space:nowrap; }
-  .seg .hotel-cell small { font-size:11px; font-weight:500; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .seg .hotel-cell small.bad { color:#a8483f; font-weight:500; text-decoration:none; }
-  .seg .hotel-cell small.bad::before { content:"\26A0\FE0E"; margin-right:2px; font-size:.9em; }
-  @media (prefers-color-scheme: dark) { .seg .hotel-cell small.bad { color:#e8907f; } }
-  .seg .hotel-rf { flex:none; margin-left:auto; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
-  .seg .hotel-rf .orb { width:27px; height:27px; display:block; overflow:visible; }
-  .seg .hotel-rf .arw { transform-box:view-box; transform-origin:50% 52%; }
-  .seg .hotel-rf:active .orb { transform:scale(.94); }
-  .seg .hotel-rf.busy { opacity:.6; cursor:default; }
-  .seg .hotel-rf.busy .arw { animation:spin 1s linear infinite; }
-  @media (prefers-reduced-motion: reduce) { .seg .hotel-rf.busy .arw { animation:none; } }
-  @media (max-width:370px) { .seg .hotel-cell { padding-left:6px; gap:3px; } .seg .hotel-cell .lb { font-size:12px; } .seg .hotel-cell small { font-size:10px; } .seg .hotel-cell small.bad::before { content:none; } }
+  /* ⚙ 목록의 Hotel info 줄(누름 없음 · 오른쪽에 마지막 결과) + 작은 둥근 ↻ 단추 (앱 Build 16) */
+  .set-row.hotel-cell { cursor:default; }
+  .set-row.hotel-cell small.bad { color:#a8483f; font-weight:500; }
+  .set-row.hotel-cell small.bad::before { content:"\26A0\FE0E"; margin-right:2px; font-size:.9em; }
+  @media (prefers-color-scheme: dark) { .set-row.hotel-cell small.bad { color:#e8907f; } }
+  .set-row .hotel-rf, .seg .hotel-rf { flex:none; margin-left:auto; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  .set-row .hotel-rf .orb { width:27px; height:27px; display:block; overflow:visible; }
+  .set-row .hotel-rf .arw { transform-box:view-box; transform-origin:50% 52%; }
+  .set-row .hotel-rf:active .orb { transform:scale(.94); }
+  .set-row .hotel-rf.busy { opacity:.6; cursor:default; }
+  .set-row .hotel-rf.busy .arw { animation:spin 1s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .set-row .hotel-rf.busy .arw { animation:none; } }
+  /* ⚙ 목록 + 하위 페이지 (오너 12/04) */
+  .set-head { position:relative; display:grid; place-items:center; min-height:52px; margin:2px 0 4px; }
+  .set-head h2 { margin:0; font-size:20px; font-weight:700; color:var(--ink); letter-spacing:-.01em; }
+  .set-back { position:absolute; left:-6px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:2px; min-height:44px; padding:0 8px; border:0; background:none; color:var(--acc); font:500 16px 'Pretendard Variable',Pretendard,-apple-system,sans-serif; cursor:pointer; }
+  .set-back svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+  .card.set-grp { margin-top:12px; }
+  .set-row { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:0 14px; box-sizing:border-box; border:0; background:none; color:var(--ink); font:500 16px 'Pretendard Variable',Pretendard,-apple-system,sans-serif; text-align:left; text-decoration:none; position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  button.set-row:active, a.set-row:active { background:var(--bg); }
+  .set-row + .set-row::before { content:''; position:absolute; top:0; left:50px; right:0; border-top:1px solid var(--line); }
+  .set-ico { flex:0 0 24px; width:24px; height:24px; fill:none; stroke:var(--ink2); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+  .set-k { flex:1 1 auto; min-width:0; display:flex; align-items:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .set-v { flex:0 1 auto; min-width:0; color:var(--mute); font-size:15px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+  .set-v.need { color:var(--warn); font-weight:600; }
+  .set-chev { flex:0 0 8px; width:8px; height:14px; fill:none; stroke:var(--mute); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:.7; pointer-events:none; }
+  .set-ext { flex:0 0 16px; width:16px; height:16px; fill:none; stroke:var(--mute); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .set-row .nbadge { pointer-events:none; }
+  .set-note { margin:4px 4px 10px; font-size:13px; line-height:1.45; }
+  .setlist { gap:0; }
+  .card > .setlist .setrow { grid-template-columns:44px 84px 1fr auto; gap:10px; padding:8px 12px 8px 14px; }
+  .card > .setlist .setrow:last-child { border-bottom:0; }
+  .setrow:has(input:not(:checked)) .k, .setrow:has(input:not(:checked)) .v { opacity:.45; }
+  .setrow input.sw, .wake-row input { appearance:none; -webkit-appearance:none; position:relative; width:44px; height:26px; margin:0; border-radius:13px; background:var(--line); cursor:pointer; transition:background .15s; }
+  .setrow input.sw::after { content:''; position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:left .15s; }
+  .setrow input.sw:checked { background:var(--acc); }
+  .setrow input.sw:checked::after { left:20px; }
+  .set-bar { position:sticky; bottom:0; z-index:2; margin:0; padding:10px 0 calc(10px + env(safe-area-inset-bottom)); background:linear-gradient(rgba(0,0,0,0), var(--bg) 30%); }
+  .set-bar button { min-height:44px; padding:0 16px; font-size:15px; border-radius:12px; }
+  .card.wake-row { display:block; padding:12px 14px; margin:0 0 10px; min-height:0; }
+  .wake-top { display:flex; align-items:center; gap:8px; min-height:31px; }
+  .wake-k { font-weight:600; font-size:16px; }
+  .wake-x { display:block; margin-top:6px; color:var(--mute); font-size:14px; line-height:1.45; }
   .frow { border-bottom:1px solid var(--line); }
   .frow.mine { background:var(--accsoft); }
   /* Flow 의 안 끝난 편마다 지도: 경로(Release 계획 경로, 없으면 최단 경로) · 날고 있으면 실시간 위치(공개 ADS-B) */
@@ -1078,7 +1106,7 @@ function releaseCard(r) {
 }
 
 const SAMPLE_REL = {"warnings":[],"flight":"3054","date":"16OCT26","from":"SNA","to":"SFO","tail":"N412SY","adsb":"SKW3054","tas":457,"route":"HHERO3 IKAYE DCT RIZIN DCT SPLNT DCT STOKD DCT SERFR SERFR4","cruise":"CSTID030","fltlv":"FL340","minto":7665,"rlsf":8900,"altsFromTable":[],"dest":{"id":"SFO","dist":358,"ete":56},"alt1":null,"alt2":null,"mintoTime":121,"rlsFuel":8886,"reserve":{"apt":null,"time":45,"fuel":2762},"hold":{"apt":null,"time":20,"fuel":982},"gaAlt":{"apt":null,"time":0,"fuel":0},"ldg":{"apt":null,"time":80,"fuel":4465},"taxiOut":{"apt":null,"time":20,"fuel":500},"burnoff":{"apt":null,"time":56,"fuel":3921},"contin":{"apt":null,"time":15,"fuel":721},"taxiIn":{"apt":null,"time":8,"fuel":200},"gateFuel":4265,"weights":{"payload":15912,"pax":68,"maxPayload":19327,"zfw":66471,"tow":74857,"ldw":70936,"bow":{"index":"69.1","wt":50559},"maxCargo":{"fwd":3306,"aft":2535},"seats":76},"takeoff":{"apt":"SNA","rwy":"02L","flaps":"04","temp":"P28"},"landing":{"apt":"SFO","rwy":"28R","flaps":"05","temp":"P22"},"climb":"270M73C1","descent":"290M78","crzWind":{"dir":"039","spd":57},"isaDev":{"clb":"8","crz":"10","dsc":"12"},"dispatcher":{"name":"J DOE","phone":"435-000-0000"},"pic":"SMITH","sic":"JONES","toc":{"fl":"FL340","distFromOrigin":111,"timeFromOrigin":19,"fuelRemain":6354},"next":{"flight":"3490","from":"SFO","to":"SAN","std":"1140"},"acarsRwys":[{"rwy":"02L","ix":null,"len":5700,"pmtow":7887,"efp":"SPECIAL"},{"rwy":"02L","ix":"E","len":4600,"pmtow":7397,"efp":"SPECIAL"},{"rwy":"20R","ix":null,"len":5700,"pmtow":7887,"efp":"DT H196"},{"rwy":"20R","ix":"K","len":5360,"pmtow":7887,"efp":"DT H196"}],"seProc":{"02L":"900 LT H210 1056"},"remarks":["-GOV TURB SIGMET ... (example)"],"mel":[],"fixes":[["KSNA",33.675,-117.868],["STREL",33.572,-117.9],["DOLLF",33.48,-118.002],["MIKAA",33.41,-118.147],["SNYPR",33.44,-118.3],["HHERO",33.522,-118.488],["FAYHE",33.665,-118.712],["IKAYE",34.143,-119.01],["TOC",34.358,-119.425],["RIZIN",34.412,-119.533],["SPLNT",35.088,-120.373],["STOKD",35.483,-120.818],["SERFR",36.068,-121.365],["TOD",36.337,-121.573],["NRRLI",36.495,-121.7],["WWAVS",36.742,-121.895],["EPICK",36.95,-121.953],["FOLET",37.275,-122.08],["EDDYY",37.375,-122.118],["KSFO",37.618,-122.375]]};
-let setTab = 'rel';
+let setTab = 'list';
 const HOTEL_LAST = 'cbHotelRefreshLast', HOTEL_FAIL = 'cbHotelRefreshFail', HOTEL_FAIL_MS = 10 * 6e4;
 let hotelBusy = false, hotelLast = null, hotelFail = null;
 try { hotelLast = JSON.parse(localStorage.getItem(HOTEL_LAST)); hotelFail = JSON.parse(localStorage.getItem(HOTEL_FAIL)); } catch (e) {}
@@ -1109,7 +1137,7 @@ function hotelLine() {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 const HOTEL_ORB = '<svg class="orb" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="cbRfB" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#2453b0"/><stop offset=".55" stop-color="#1a3f8f"/><stop offset="1" stop-color="#0e2a68"/></radialGradient><linearGradient id="cbRfG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.38"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="cbRfR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c0ee" stop-opacity="0.85"/><stop offset="1" stop-color="#6f8fd2" stop-opacity="0.85"/></linearGradient><linearGradient id="cbRfA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9edf3"/></linearGradient><filter id="cbRfS" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation=".8" flood-color="#06163d" flood-opacity=".45"/></filter></defs><circle cx="14" cy="14" r="12.4" fill="url(#cbRfB)" filter="url(#cbRfS)"/><ellipse cx="14" cy="5.4" rx="8" ry="3.4" fill="url(#cbRfG)"/><circle cx="14" cy="14" r="12.00" fill="none" stroke="url(#cbRfR)" stroke-width="0.8"/><g class="arw"><g transform="translate(14 14.6) scale(.6) translate(-12 -12)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3"><g stroke="#06163d" stroke-opacity=".6" transform="translate(0 1.4)"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></g><g stroke="url(#cbRfA)"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></g></g></g></svg>';
-const hotelBtn = () => document.documentElement.dataset.cbHotelRefresh ? `<div class="hotel-cell" data-testid="hotel-refresh"><span class="lb">Hotel info</span>${hotelLine() ? `<small data-testid="hotel-refresh-line"${hotelFailOn() ? ' class="bad"' : ''}>${esc(hotelLine())}</small>` : ''}<button class="hotel-rf${hotelBusy ? ' busy' : ''}" data-hotel-refresh aria-label="Refresh hotel info"${hotelBusy ? ' disabled' : ''}>${HOTEL_ORB}</button></div>` : '';
+const hotelBtn = () => document.documentElement.dataset.cbHotelRefresh ? `<div class="set-row hotel-cell" data-testid="hotel-refresh">${setIco('bed')}<span class="set-k lb">Hotel info</span>${hotelLine() ? `<small class="set-v${hotelFailOn() ? ' bad' : ''}" data-testid="hotel-refresh-line">${esc(hotelLine())}</small>` : ''}<button class="hotel-rf${hotelBusy ? ' busy' : ''}" data-hotel-refresh aria-label="Refresh hotel info"${hotelBusy ? ' disabled' : ''}>${HOTEL_ORB}</button></div>` : '';
 function hotelCounts() {
   const soon = hotelInfoAll().filter(x => x.date >= dayShift(today, -1)), n = new Set(soon.map(hotelMicroKey)).size;
   return n ? { hotels: n, micro: new Set(soon.filter(x => x.hotel.microwave).map(hotelMicroKey)).size } : {};
@@ -1158,7 +1186,7 @@ window.addEventListener('cbhotelinfo', e => {
   if (tab === 'set') render();
 });
 function settingsView() {
-  if (setTab === 'share' && !shareOk()) setTab = 'rel';
+  if (setTab === 'share' && !shareOk()) setTab = 'list';
   const keys = Object.keys(state.releases || {}).sort();
   const last = keys.length ? state.releases[keys[keys.length - 1]] : null;
   const mine = last && last.weights ? last : null;
@@ -1168,21 +1196,47 @@ function settingsView() {
   const num = i => `<select class="pos" aria-label="Order">${order.map((_, j) => `<option${j === i ? ' selected' : ''}>${j + 1}</option>`).join('')}</select>`;
   const rows = order.map(id => REL_FIELDS.find(f => f[0] === id)).map(([id, k, f], i) => {
     const [v, sub] = f ? f(r) : id === 'seproc' ? [esc((r.acarsRwys || []).filter(x => !x.ix).map(x => `${x.rwy} ${x.efp}`).join(' · ') || '—')] : [esc(id === 'route' ? r.route || '—' : ((id === 'remarks' ? r.remarks : r.mel)[0] || 'None').slice(0, 40))];
-    return `<label class="setrow"><input type="checkbox" data-f="${id}"${relShow.includes(id) ? ' checked' : ''}><span class="k">${k}</span><span class="v">${v}${sub ? ` <small>${sub}</small>` : ''}</span>${num(i)}</label>`;
+    return `<label class="setrow"><input type="checkbox" class="sw" role="switch" data-f="${id}"${relShow.includes(id) ? ' checked' : ''}><span class="k">${k}</span><span class="v">${v}${sub ? ` <small>${sub}</small>` : ''}</span>${num(i)}</label>`;
   }).join('');
-  let seg = `${wakeBox()}<div class="seg set-seg"><button data-st="rel"${setTab === 'rel' ? ' class="on"' : ''}>Release items</button><button data-st="upd"${setTab === 'upd' ? ' class="on"' : ''}>${IN_APP ? 'Update history' : 'Update'}${scriptOld() ? ' ●' : ''}${badge(newUpd())}</button>${setTab === 'key' ? `<button data-st="key"${setTab === 'key' ? ' class="on"' : ''}>Door key</button>` : ''}${doorKey && !IN_APP ? `<button data-st="watch"${setTab === 'watch' ? ' class="on"' : ''}>Apple Watch</button>` : ''}<button data-st="fb"${setTab === 'fb' ? ' class="on"' : ''}>Feedback${badge(newFb())}</button>${shareOk() ? `<button data-st="share"${setTab === 'share' ? ' class="on"' : ''}>Schedule share</button>` : ''}<button data-st="app"${setTab === 'app' ? ' class="on"' : ''}>Share app${badge(newApp())}</button>${hotelBtn()}</div>`;
-  seg += `<a class="hublink" href="${IN_APP ? 'x-safari-https://crewbrief.pages.dev/' : 'https://crewbrief.pages.dev/'}" target="_blank" rel="noopener">Notices &amp; links ›</a>`;
-  if (setTab === 'upd') return seg + scriptBox();
-  if (setTab === 'watch' && doorKey && !IN_APP) return seg + watchBox();
-  if (setTab === 'key') return seg + keyBox();
-  if (setTab === 'fb') { fbSeenNow(); return seg + fbBox(); }
-  if (setTab === 'share') return seg + shareBox();
-  if (setTab === 'app') return seg + appBox();
-  return `${seg}<div class="card box"><b>Release items</b>
-    <p class="sub" style="margin:4px 0 10px">Only checked items are shown in the release box. Pick a number on the right to set the order, then Save. Values are from ${src}.</p>
-    <div class="setlist">${rows}</div>
-    <div class="setbtns"><button id="sSave" class="on">Save</button><button id="sAll">Select all</button><button id="sDef">Default</button><span class="sub" id="sMsg"></span></div></div>`;
+  const page = (t, body) => `<div class="set-head"><button class="set-back" data-st="list">${SET_BACK}Settings</button><h2>${t}</h2></div>${body}`;
+  if (setTab === 'notif' && wakeBox()) return page('Notifications', wakeBox());
+  if (setTab === 'upd') return page(IN_APP ? 'Update history' : 'Update', scriptBox());
+  if (setTab === 'watch' && doorKey && !IN_APP) return page('Apple Watch', watchBox());
+  if (setTab === 'key') return page('Door key', keyBox());
+  if (setTab === 'fb') { fbSeenNow(); return page('Feedback', fbBox()); }
+  if (setTab === 'share') return page('Schedule share', shareBox());
+  if (setTab === 'app') return page('Share app', appBox());
+  if (setTab === 'rel') return page('Release items', `<p class="sub set-note">Only items that are on show in the release box. Pick a number on the right to set the order, then Save. Values are from ${src}.</p>
+    <div class="card"><div class="setlist">${rows}</div></div>
+    <div class="setbtns set-bar"><button id="sSave" class="on">Save</button><button id="sAll">Select all</button><button id="sDef">Default</button><span class="sub" id="sMsg"></span></div>`);
+  const row = (st, ico, k, right = '') => `<button class="set-row" data-st="${st}">${setIco(ico)}<span class="set-k">${k}</span>${right}${SET_CHEV}</button>`;
+  const val = v => `<span class="set-v">${v}</span>`;
+  const w = document.documentElement.dataset.cbWake;
+  const g1 = (wakeBox() ? row('notif', 'bell', 'Notifications', val(w === '1' ? 'On' : 'Off')) : '') + hotelBtn();
+  const g2 = row('rel', 'list', 'Release items', val(`${relShow.filter(id => REL_FIELDS.some(f => f[0] === id)).length} of ${REL_FIELDS.length}`))
+    + (IN_APP ? row('upd', 'clock', `Update history${badge(newUpd())}`) : row('upd', 'sync', 'Update', scriptOld() ? '<span class="set-v need">Update needed</span>' : ''))
+    + row('fb', 'chat', `Feedback${badge(newFb())}`);
+  const g3 = (shareOk() ? row('share', 'people', 'Schedule share') : '') + row('app', 'phone', `Share app${badge(newApp())}`)
+    + (doorKey && !IN_APP ? row('watch', 'watch', 'Apple Watch') : '');
+  const hub = `<a class="set-row" href="${IN_APP ? 'x-safari-https://crewbrief.pages.dev/' : 'https://crewbrief.pages.dev/'}" target="_blank" rel="noopener">${setIco('link')}<span class="set-k">Notices &amp; links</span>${SET_EXT}</a>`;
+  return `<div class="set-head"><h2>Settings</h2></div>${[g1, g2, g3, hub].filter(Boolean).map(x => `<div class="card set-grp">${x}</div>`).join('')}`;
 }
+const SET_ICON = {
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  bed: '<path d="M3 18V7"/><path d="M3 14h18v4"/><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+  list: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  sync: '<path d="M19 12a7 7 0 0 1-12.3 4.6"/><path d="M5 12a7 7 0 0 1 12.3-4.6"/><path d="M17.5 3.5v4h-4"/><path d="M6.5 20.5v-4h4"/>',
+  chat: '<path d="M4.5 12a7.5 7 0 1 1 3.2 5.7L4 19l1-3.4A6.8 6.8 0 0 1 4.5 12z"/>',
+  people: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8"/>',
+  phone: '<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3"/><path d="M12 7v6M9.5 9.5 12 7l2.5 2.5"/>',
+  watch: '<rect x="7" y="6.5" width="10" height="11" rx="3"/><path d="M9 6.5 9.6 3h4.8l.6 3.5M9 17.5l.6 3.5h4.8l.6-3.5"/><path d="M12 9.5V12h2"/>',
+  link: '<path d="M10 14 20 4"/><path d="M14 4h6v6"/><path d="M19 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4.5"/>',
+};
+const setIco = k => `<svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true">${SET_ICON[k]}</svg>`;
+const SET_CHEV = '<svg class="set-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5 6.5 7l-5 5.5"/></svg>';
+const SET_EXT = '<svg class="set-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14 20 4"/><path d="M14 4h6v6"/><path d="M19 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4.5"/></svg>';
+const SET_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>';
 const relRenumber = () => document.querySelectorAll('.setlist .pos').forEach((sel, i) => { sel.selectedIndex = i; });
 document.addEventListener('change', e => {
   if (!e.target.matches('.setlist .pos')) return;
@@ -2115,7 +2169,7 @@ document.querySelectorAll('.tabs, .gear').forEach(el => el.addEventListener('cli
     else { const u = new URL(document.querySelector('.upd').href); window.open(u.origin + u.pathname, '_blank'); }
     return;
   }
-  if (b) { tab = b.dataset.tab; if (tab === 'door' && doorData) doorLoad(); if (tab === 'door') pubTried = false; render(); scrollTo(0, 0); }
+  if (b) { if (b.dataset.tab === 'set') setTab = 'list'; tab = b.dataset.tab; if (tab === 'door' && doorData) doorLoad(); if (tab === 'door') pubTried = false; render(); scrollTo(0, 0); }
 }));
 {
   const g = document.querySelector('.gear');
@@ -2502,6 +2556,7 @@ function syncStep(t, run) {
 const scriptOld = () => { const v = scriptCur(); return !!(!IN_APP && scriptLatest && (v || state.syncedAt) && v !== 'bookmark' && !(v >= scriptLatest)); };
 const installUrl = () => PAGES + 'install.html' + '?ret=' + encodeURIComponent(document.getElementById('home').href);
 const CHANGES = [
+  ['12/05', 'Settings: now a list. Tap an item to open its own page, with a back button to the list.'],
   ['12/04', 'Calculator: new FDP tab — the max flight duty period for your report time and number of flight segments, the max flight time, and the max taxi time before takeoff. Report time and segments fill in from today’s schedule and can be changed by hand (for reference only)'],
   ['11/23', 'Home: a flight with no Flow times (a deadhead, for example) now has a Done button, so you can move on to your next flight right after you land instead of waiting an hour past the scheduled arrival (Undo is in the legs list)'],
   ['11/17', 'LogTen: a leg that leaves after midnight now goes to LogTen with the next day’s date (it used to go with the date the duty day started)'],
@@ -2639,7 +2694,8 @@ function histGroups() {
 function wakeBox() {
   const w = document.documentElement.dataset.cbWake;
   if (w !== '0' && w !== '1') return '';
-  return `<label class="card wake-row"><span class="wake-k">Notification</span><span class="wake-v" id="wakeV">${w === '1' ? 'On' : 'Off'}</span><input type="checkbox" id="wakeSw" role="switch"${w === '1' ? ' checked' : ''}></label>`;
+  return `<label class="card wake-row"><span class="wake-top"><span class="wake-k">Notification</span><span class="wake-v" id="wakeV">${w === '1' ? 'On' : 'Off'}</span><input type="checkbox" id="wakeSw" role="switch"${w === '1' ? ' checked' : ''}></span>
+    <span class="wake-x">During trip duty, Crew Brief is quietly woken in the background to sync, so changes reach you as alerts. Turning it off stops only this; the app’s own Release and ETD alerts stay on.</span></label>`;
 }
 document.addEventListener('change', e => {
   if (e.target.id !== 'wakeSw' || !fcmApp()) return;
@@ -2701,7 +2757,7 @@ if (!IN_APP && /github\.io$/.test(location.hostname)) setTimeout(() => {
   if (tab === 'set') render();
 }, 4000);
 document.getElementById('scriptWarn').addEventListener('click', () => { tab = 'set'; setTab = 'upd'; render(); scrollTo(0, 0); });
-document.addEventListener('click', e => { if (e.target.dataset?.st) { setTab = e.target.dataset.st; render(); } });
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-st]'); if (b) { setTab = b.dataset.st; render(); scrollTo(0, 0); } });
 document.addEventListener('click', e => { if (e.target.classList?.contains('inst')) try { localStorage.cbInstalling = '1'; } catch (er) {} });
 function installDone() {
   let pending = false;
