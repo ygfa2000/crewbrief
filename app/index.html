@@ -2708,6 +2708,7 @@ function syncStep(t, run) {
 const scriptOld = () => { const v = scriptCur(); return !!(!IN_APP && scriptLatest && (v || state.syncedAt) && v !== 'bookmark' && !(v >= scriptLatest)); };
 const installUrl = () => PAGES + 'install.html' + '?ret=' + encodeURIComponent(document.getElementById('home').href);
 const CHANGES = [
+  ['12/05', 'Sked+ pages scale up to fill the screen width (app build 21)'],
   ['12/05', 'EDCT (FAA public data) on your flights, and EDCT alerts you can turn off in Settings > Notifications'],
   ['12/05', 'Settings: now a list. Tap an item to open its own page, with a back button to the list.'],
   ['12/04', 'Calculator: new FDP tab — the max flight duty period for your report time and number of flight segments, the max flight time, and the max taxi time before takeoff. Report time and segments fill in from today’s schedule and can be changed by hand (for reference only)'],
