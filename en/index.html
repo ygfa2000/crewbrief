@@ -2708,6 +2708,7 @@ function syncStep(t, run) {
 const scriptOld = () => { const v = scriptCur(); return !!(!IN_APP && scriptLatest && (v || state.syncedAt) && v !== 'bookmark' && !(v >= scriptLatest)); };
 const installUrl = () => PAGES + 'install.html' + '?ret=' + encodeURIComponent(document.getElementById('home').href);
 const CHANGES = [
+  ['12/05', 'Settings: the Check In check box is gone. A line shows only when the sync could not read your check-in'],
   ['12/05', 'Sked+ pages scale up to fill the screen width (app build 21)'],
   ['12/05', 'EDCT (FAA public data) on your flights, and EDCT alerts you can turn off in Settings > Notifications'],
   ['12/05', 'Settings: now a list. Tap an item to open its own page, with a back button to the list.'],
@@ -2860,15 +2861,10 @@ document.addEventListener('change', e => {
 });
 function ckinDiag() {
   const ck = state.checkin || {};
-  const rows = (state.trips || []).filter(t => t.start <= today && t.end >= today).map(t => {
-    const c = ck[`${t.pairing}|${t.start}`];
-    const st = !c ? 'not read by the last sync'
-      : c.checked === true ? `checked in${c.hit ? ` (${c.hit})` : c.why === 'remembered' ? ' (remembered)' : ''}`
-      : c.checked === false ? 'no check mark found in your cell' : `could not read: ${c.why || 'unknown'}`;
-    return `<div class="sub" style="margin-top:6px"><b>${esc(t.pairing)}</b> · ${esc(st)}${c && c.shape ? `<br><code style="word-break:break-all">${esc(c.shape)}</code>` : ''}</div>`;
-  }).join('');
-  return rows ? `<div class="card box"><b>Check In check</b> <span class="sub">last sync ${state.syncedAt ? esc(mdhm(state.syncedAt)) : '—'}</span>${rows}
-    <div class="sub" style="margin-top:6px">Only tag and symbol shapes, no names or numbers. If you checked in and the button is still grey, send a screenshot of this box.</div></div>` : '';
+  const rows = (state.trips || []).filter(t => t.start <= today && t.end >= today).map(t => ck[`${t.pairing}|${t.start}`] && [t, ck[`${t.pairing}|${t.start}`]])
+    .filter(x => x && x[1].checked !== true && x[1].checked !== false)
+    .map(([t, c]) => `<div class="sub"><b>${esc(t.pairing)}</b> · Check In could not be read: ${esc(c.why || 'unknown')}</div>`).join('');
+  return rows ? `<div class="card box ckin-diag">${rows}</div>` : '';
 }
 function scriptBox() {
   if (IN_APP) return `${ckinDiag()}<div class="card box"><b>Update history</b> <span class="sub">App ${esc(IN_APP)}</span>
