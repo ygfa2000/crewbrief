@@ -2708,7 +2708,6 @@ function syncStep(t, run) {
 const scriptOld = () => { const v = scriptCur(); return !!(!IN_APP && scriptLatest && (v || state.syncedAt) && v !== 'bookmark' && !(v >= scriptLatest)); };
 const installUrl = () => PAGES + 'install.html' + '?ret=' + encodeURIComponent(document.getElementById('home').href);
 const CHANGES = [
-  ['12/18', 'Friend page: an overnight duty that ends after midnight now shows as flying, not Off, until release'],
   ['12/05', 'Settings: the Check In check box is gone. A line shows only when the sync could not read your check-in'],
   ['12/05', 'Sked+ pages scale up to fill the screen width (app build 21)'],
   ['12/05', 'EDCT (FAA public data) on your flights, and EDCT alerts you can turn off in Settings > Notifications'],
